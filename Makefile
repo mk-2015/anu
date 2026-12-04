@@ -1,4 +1,6 @@
 .DEFAULT_GOAL := all
+MAKEFLAGS += --no-print-directory
+
 SRC   := src
 LIB   := lib
 BIN   := bin
@@ -33,12 +35,12 @@ else
     endif
 endif
 
-.PHONY: all setup build_subprojects deploy clean deps
+.PHONY: all setup build_subprojects deploy clean deps install
 
 deps:
 	@for dir in $(SUBPROJECTS); do \
 		if [ -f "$$dir/Makefile" ] || [ -f "$$dir/makefile" ]; then \
-			$(MAKE) -C $$dir deps; \
+			-$(MAKE) -C "$$dir" deps || true; \
 		fi; \
 	done
 
@@ -76,19 +78,20 @@ setup:
 build_subprojects:
 	@for dir in $(SUBPROJECTS); do \
 		if [ -f "$$dir/Makefile" ] || [ -f "$$dir/makefile" ]; then \
-			$(MAKE) -C $$dir all; \
+			echo "Compiling $${dir##*/}"; \
+			-$(MAKE) -C "$$dir" all || true; \
 		fi; \
 		if [ -f "$$dir/.project" ]; then \
-			MODE=$$(cat $$dir/.project | tr -d "[:space:]'"); \
+			MODE=$$(cat "$$dir/.project" | tr -d "[:space:]'"); \
 			if [ "$$MODE" = "lib" ]; then \
-				[ -d $$dir/lib ] && cp -r $$dir/lib/* $(LIB)/ 2>/dev/null || true; \
-				[ -d $$dir/include ] && cp -r $$dir/include/* $(INC)/ 2>/dev/null || true; \
+				[ -d "$$dir/lib" ] && cp -r "$$dir/lib"/* $(LIB)/ 2>/dev/null || true; \
+				[ -d "$$dir/include" ] && cp -r "$$dir/include"/* $(INC)/ 2>/dev/null || true; \
 			elif [ "$$MODE" = "bin" ]; then \
-				[ -d $$dir/bin ] && cp -r $$dir/bin/* $(BIN)/ 2>/dev/null || true; \
+				[ -d "$$dir/bin" ] && cp -r "$$dir/bin"/* $(BIN)/ 2>/dev/null || true; \
 			elif [ "$$MODE" = "binlib" ]; then \
-				[ -d $$dir/bin ] && cp -r $$dir/bin/* $(BIN)/ 2>/dev/null || true; \
-				[ -d $$dir/lib ] && cp -r $$dir/lib/* $(LIB)/ 2>/dev/null || true; \
-				[ -d $$dir/include ] && cp -r $$dir/include/* $(INC)/ 2>/dev/null || true; \
+				[ -d "$$dir/bin" ] && cp -r "$$dir/bin"/* $(BIN)/ 2>/dev/null || true; \
+				[ -d "$$dir/lib" ] && cp -r "$$dir/lib"/* $(LIB)/ 2>/dev/null || true; \
+				[ -d "$$dir/include" ] && cp -r "$$dir/include"/* $(INC)/ 2>/dev/null || true; \
 			fi; \
 		fi; \
 	done
@@ -104,6 +107,6 @@ clean:
 	rm -rf $(BIN) $(LIB) $(INC) $(OUT)
 	@for dir in $(SUBPROJECTS); do \
 		if [ -f "$$dir/Makefile" ] || [ -f "$$dir/makefile" ]; then \
-			$(MAKE) -C $$dir clean; \
+			-$(MAKE) -C "$$dir" clean || true; \
 		fi; \
 	done
