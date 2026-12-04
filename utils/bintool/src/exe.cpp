@@ -276,12 +276,15 @@ static std::string architecture_name(
 /*
  * @desc: Return section permission flags.
  */
-static std::string section_flags(const LIEF::Section& section)
+static std::string section_flags(
+    const LIEF::Section& section,
+    LIEF::Binary::FORMATS format)
 {
     std::string flags;
 
-    if (const auto* elf =
-            dynamic_cast<const LIEF::ELF::Section*>(&section)) {
+    if (format == LIEF::Binary::FORMATS::ELF) {
+        const auto* elf =
+            static_cast<const LIEF::ELF::Section*>(&section);
 
         if (elf->has(LIEF::ELF::Section::FLAGS::ALLOC))
             flags += 'R';
@@ -292,8 +295,9 @@ static std::string section_flags(const LIEF::Section& section)
         if (elf->has(LIEF::ELF::Section::FLAGS::EXECINSTR))
             flags += 'X';
     }
-    else if (const auto* pe =
-                 dynamic_cast<const LIEF::PE::Section*>(&section)) {
+    else if (format == LIEF::Binary::FORMATS::PE) {
+        const auto* pe =
+            static_cast<const LIEF::PE::Section*>(&section);
 
         using Char = LIEF::PE::Section::CHARACTERISTICS;
 
@@ -313,15 +317,23 @@ static std::string section_flags(const LIEF::Section& section)
 /*
  * @desc: Determine whether a section contains executable code.
  */
-static bool is_executable_section(const LIEF::Section& section)
+static bool is_executable_section(
+    const LIEF::Section& section,
+    LIEF::Binary::FORMATS format)
 {
-    if (const auto* elf =
-            dynamic_cast<const LIEF::ELF::Section*>(&section)) {
-        return elf->has(LIEF::ELF::Section::FLAGS::EXECINSTR);
+    if (format == LIEF::Binary::FORMATS::ELF) {
+        const auto* elf =
+            static_cast<const LIEF::ELF::Section*>(&section);
+
+        return elf->has(
+            LIEF::ELF::Section::FLAGS::EXECINSTR
+        );
     }
 
-    if (const auto* pe =
-            dynamic_cast<const LIEF::PE::Section*>(&section)) {
+    if (format == LIEF::Binary::FORMATS::PE) {
+        const auto* pe =
+            static_cast<const LIEF::PE::Section*>(&section);
+
         return pe->has_characteristic(
             LIEF::PE::Section::CHARACTERISTICS::MEM_EXECUTE
         );
@@ -464,7 +476,7 @@ static void collect_sections(
                 hex_value(section.offset()),
                 decimal_value(section.size()),
                 hex_value(section.virtual_address()),
-                section_flags(section)
+                section_flags(section, binary.format())
             }
         });
     }
@@ -666,7 +678,7 @@ static bool collect_disassembly(
     cs_option(handle, CS_OPT_DETAIL, CS_OPT_OFF);
 
     for (const LIEF::Section& section : binary.sections()) {
-        if (!is_executable_section(section))
+        if (!is_executable_section(section, binary.format()))
             continue;
 
         auto content = section.content();
