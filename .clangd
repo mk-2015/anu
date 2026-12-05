@@ -1,7 +1,0 @@
-CompileFlags:
-  Add:
-    - -Iutils/alltools/include
-    - -Iutils/bintool/include
-    - -Iutils/inetin/include
-    - -Iutils/timex/include
-    - -std=c++20

@@ -16,16 +16,18 @@ Thumbs.db
 .vscode/
 .idea/
 
-lib/
-bin/
 obj/
-out/
-outinclude/
+utils/*/bin/
+build/
+Build/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
 idea.txt
 mpv-test.noinclude.1.json
 mpv-test.noinclude.json
 test-*.sh
 test.cpp
-bin
 toml++
 CLI
