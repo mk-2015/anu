@@ -1,6 +1,7 @@
 # WARNING
 
 - ***I am not responsible for damages that occur if production environments are damaged!***
+- [Release Notes](./RELEASE.md)
 
 ## Dependencies
 
@@ -13,7 +14,6 @@
   - [cpp-httplib](https://github.com/yhirose/cpp-httplib)
   - [Boost.Multiprecision](https://www.boost.org/doc/libs/release/libs/multiprecision/)
   - GTK 3 for Linux/BSD desktop dialogs
-  - Windows API libraries for Windows builds
 - **textutils**
   - C++20 standard library
   - POSIX threads and process APIs on Linux/BSD
@@ -43,9 +43,9 @@
 
 ### Supported Platforms
 
-1. Windows
-2. Linux
-3. BSD
+1. Linux
+2. BSD
+3. Any UNIX System
 
 ### Requirements
 
