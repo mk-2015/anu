@@ -7,19 +7,11 @@
 #include <string>
 #include <vector>
 
-#if defined(_WIN32) && !defined(__CYGWIN__)
-    #define SETVOLUME_WINDOWS 1
-    #define NOMINMAX
-    #include <windows.h>
-    #include <mmdeviceapi.h>
-    #include <endpointvolume.h>
-    #include <wrl/client.h>
-#else
-    #define SETVOLUME_WINDOWS 0
+
     #include <sys/types.h>
     #include <sys/wait.h>
     #include <unistd.h>
-#endif
+
 
 namespace {
 
@@ -66,173 +58,7 @@ void usage() {
         << "  setvolume unmute      Unmute\n";
 }
 
-#if SETVOLUME_WINDOWS
 
-class WindowsAudio {
-public:
-    WindowsAudio() {
-        HRESULT init = CoInitializeEx(
-            nullptr,
-            COINIT_APARTMENTTHREADED
-        );
-
-        owns_com = SUCCEEDED(init);
-
-        if (FAILED(init) && init != RPC_E_CHANGED_MODE) {
-            error = "COM initialization failed";
-            return;
-        }
-
-        HRESULT hr = CoCreateInstance(
-            __uuidof(MMDeviceEnumerator),
-            nullptr,
-            CLSCTX_ALL,
-            __uuidof(IMMDeviceEnumerator),
-            reinterpret_cast<void**>(enumerator.GetAddressOf())
-        );
-
-        if (FAILED(hr)) {
-            error = "Could not create audio device enumerator";
-            return;
-        }
-
-        Microsoft::WRL::ComPtr<IMMDevice> device;
-
-        hr = enumerator->GetDefaultAudioEndpoint(
-            eRender,
-            eConsole,
-            device.GetAddressOf()
-        );
-
-        if (FAILED(hr)) {
-            error = "Default output device not found";
-            return;
-        }
-
-        hr = device->Activate(
-            __uuidof(IAudioEndpointVolume),
-            CLSCTX_ALL,
-            nullptr,
-            reinterpret_cast<void**>(volume.GetAddressOf())
-        );
-
-        if (FAILED(hr))
-            error = "Could not access audio endpoint volume";
-    }
-
-    ~WindowsAudio() {
-        volume.Reset();
-        enumerator.Reset();
-
-        if (owns_com)
-            CoUninitialize();
-    }
-
-    bool valid() const {
-        return volume != nullptr;
-    }
-
-    bool get(AudioState& state) {
-        float scalar = 0.0f;
-        BOOL mute = FALSE;
-
-        if (FAILED(volume->GetMasterVolumeLevelScalar(&scalar)) ||
-            FAILED(volume->GetMute(&mute))) {
-            error = "Could not read volume";
-            return false;
-        }
-
-        state.volume = clamp_volume(
-            static_cast<int>(std::lround(scalar * 100.0f))
-        );
-
-        state.muted = mute != FALSE;
-        return true;
-    }
-
-    bool set_volume(int value) {
-        float scalar =
-            static_cast<float>(clamp_volume(value)) / 100.0f;
-
-        if (FAILED(
-                volume->SetMasterVolumeLevelScalar(scalar, nullptr)
-            )) {
-            error = "Could not set volume";
-            return false;
-        }
-
-        return true;
-    }
-
-    bool set_mute(bool muted) {
-        if (FAILED(
-                volume->SetMute(muted ? TRUE : FALSE, nullptr)
-            )) {
-            error = "Could not change mute state";
-            return false;
-        }
-
-        return true;
-    }
-
-    std::string error;
-
-private:
-    bool owns_com = false;
-
-    Microsoft::WRL::ComPtr<IMMDeviceEnumerator> enumerator;
-    Microsoft::WRL::ComPtr<IAudioEndpointVolume> volume;
-};
-
-bool backend_get(AudioState& state, std::string& error) {
-    WindowsAudio audio;
-
-    if (!audio.valid()) {
-        error = audio.error;
-        return false;
-    }
-
-    if (!audio.get(state)) {
-        error = audio.error;
-        return false;
-    }
-
-    return true;
-}
-
-bool backend_set_volume(int value, std::string& error) {
-    WindowsAudio audio;
-
-    if (!audio.valid()) {
-        error = audio.error;
-        return false;
-    }
-
-    if (!audio.set_volume(value)) {
-        error = audio.error;
-        return false;
-    }
-
-    return true;
-}
-
-bool backend_set_mute(bool muted, std::string& error) {
-    WindowsAudio audio;
-
-    if (!audio.valid()) {
-        error = audio.error;
-        return false;
-    }
-
-    if (!audio.set_mute(muted)) {
-        error = audio.error;
-        return false;
-    }
-
-    return true;
-}
-
-#else
 
 // -----------------------------------------------------------------------------
 // POSIX process utilities
@@ -902,7 +728,7 @@ bool backend_set_mute(bool muted, std::string& error) {
 #endif
 }
 
-#endif // !SETVOLUME_WINDOWS
+
 
 } // namespace
 

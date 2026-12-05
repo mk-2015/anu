@@ -27,12 +27,7 @@ foreach(library IN ITEMS timex_static timex_shared)
     target_link_libraries("${library}" PUBLIC ICU::uc ICU::i18n)
 endforeach()
 
-if(WIN32)
-    set_target_properties(timex_static PROPERTIES OUTPUT_NAME timex_static)
-    set_target_properties(timex_shared PROPERTIES OUTPUT_NAME timex)
-else()
-    set_target_properties(timex_static timex_shared PROPERTIES OUTPUT_NAME timex)
-endif()
+set_target_properties(timex_static timex_shared PROPERTIES OUTPUT_NAME timex)
 
 install(TARGETS timex_static timex_shared
     ARCHIVE DESTINATION lib

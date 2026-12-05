@@ -290,48 +290,9 @@ std::string normalize_zone(const std::string& requested)
         return canonical;
     }
 
-    // Windows uses identifiers such as:
-    // Pacific Standard Time
-    //
-    // ICU's CLDR mapping converts Windows IDs to IANA IDs.
-
-    std::vector<UChar> iana(
-        MAX_ZONE_ID_CHARS + 1
+    throw std::invalid_argument(
+        "Unknown timezone identifier: " + requested
     );
-
-    UErrorCode status = U_ZERO_ERROR;
-
-    const int32_t length =
-        ucal_getTimeZoneIDForWindowsID(
-            id.data(),
-            -1,
-            nullptr,
-            iana.data(),
-            static_cast<int32_t>(iana.size()),
-            &status
-        );
-
-    if (U_FAILURE(status) ||
-        length <= 0 ||
-        length >= static_cast<int32_t>(iana.size()))
-    {
-        throw std::invalid_argument(
-            "Unknown timezone identifier: " + requested
-        );
-    }
-
-    iana[static_cast<std::size_t>(length)] = 0;
-
-    const std::string canonical =
-        canonical_system_id(iana);
-
-    if (canonical.empty())
-        throw std::invalid_argument(
-            "Timezone cannot be mapped to an IANA identifier: " +
-            requested
-        );
-
-    return canonical;
 }
 
 

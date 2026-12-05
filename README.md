@@ -56,6 +56,8 @@
 
 ### Steps
 
+- if build fails because it cannot detect leif but you installed, run `./lscript.sh`
+
 - **Step 1:** Clone the repository:
 
 ```bash

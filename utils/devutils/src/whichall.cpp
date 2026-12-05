@@ -14,10 +14,6 @@
 #include <pwd.h>
 #include <time.h>
 
-#if defined(_WIN32) || defined(_WIN64)
-#include <windows.h>
-#endif
-
 void print_help() {
     std::cout << "whichall [OPTIONS] <binary>\n\n"
               << "Options:\n"
@@ -53,15 +49,11 @@ std::string get_file_owner(const std::string& filepath) {
     if (stat(filepath.c_str(), &st) != 0) {
         return "";
     }
-#if defined(_WIN32) || defined(_WIN64)
-    return "";
-#else
     struct passwd* pw = getpwuid(st.st_uid);
     if (pw && pw->pw_name) {
         return std::string(pw->pw_name);
     }
     return "";
-#endif
 }
 
 std::string get_absolute_path(const std::string& path) {
@@ -80,22 +72,14 @@ bool is_executable(const std::string& filepath) {
     if (!S_ISREG(st.st_mode)) {
         return false;
     }
-#if defined(_WIN32) || defined(_WIN64)
-    return true;
-#else
     return access(filepath.c_str(), X_OK) == 0;
-#endif
 }
 
 std::vector<std::string> split_path_env(const std::string& path_env) {
     std::vector<std::string> paths;
     std::stringstream ss(path_env);
     std::string item;
-#if defined(_WIN32) || defined(_WIN64)
-    char delim = ';';
-#else
     char delim = ':';
-#endif
     while (std::getline(ss, item, delim)) {
         if (!item.empty()) {
             paths.push_back(item);
@@ -161,29 +145,13 @@ int main(int argc, char* argv[]) {
     char cwd_buf[PATH_MAX];
     std::string cwd = getcwd(cwd_buf, sizeof(cwd_buf)) ? cwd_buf : "";
 
-#if defined(_WIN32) || defined(_WIN64)
-    std::vector<std::string> extensions = {""};
-    const char* pathext = std::getenv("PATHEXT");
-    if (pathext) {
-        std::stringstream pext_ss(pathext);
-        std::string ext;
-        while (std::getline(pext_ss, ext, ';')) {
-            if (!ext.empty()) {
-                extensions.push_back(ext);
-            }
-        }
-    }
-#else
     std::vector<std::string> extensions = {"%"};
-#endif
 
     for (const auto& dir : dirs) {
         std::string resolved_dir = dir;
         if (!resolved_dir.empty() && resolved_dir[0] != '/') {
-#if !defined(_WIN32) && !defined(_WIN64)
             if (cwd.empty() || resolved_dir[0] != '~') {
             }
-#endif
         }
 
         std::string full_path = dir;
@@ -192,20 +160,6 @@ int main(int argc, char* argv[]) {
         }
         full_path += target;
 
-#if defined(_WIN32) || defined(_WIN64)
-        for (const auto& ext : extensions) {
-            std::string test_path = full_path + ext;
-            if (is_executable(test_path)) {
-                std::string abs_p = get_absolute_path(test_path);
-                if (seen_paths.find(abs_p) == seen_paths.end()) {
-                    seen_paths.insert(abs_p);
-                    std::string mod = get_file_mod_time(test_path);
-                    std::string user = get_file_owner(test_path);
-                    results.push_back({abs_p, mod, user.empty() ? "null" : user});
-                }
-            }
-        }
-#else
         if (is_executable(full_path)) {
             std::string abs_p = get_absolute_path(full_path);
             if (seen_paths.find(abs_p) == seen_paths.end()) {
@@ -215,7 +169,6 @@ int main(int argc, char* argv[]) {
                 results.push_back({abs_p, mod, user.empty() ? "null" : user});
             }
         }
-#endif
     }
 
     if (json_out) {

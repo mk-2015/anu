@@ -6,11 +6,7 @@
 #include <cstdio>
 #include <cstdlib>
 
-#if defined(_WIN32) || defined(_WIN64)
-    #include <windows.h>
-    #include <bcrypt.h>
-
-#elif defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__) || defined(__APPLE__)
+#if defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__) || defined(__APPLE__)
     #include <stdlib.h>
 #elif defined(__linux__)
     #include <sys/random.h>
@@ -25,20 +21,7 @@ char* getrng(unsigned int bytes) {
 
     char* buffer = new char[bytes];
 
-#if defined(_WIN32) || defined(_WIN64)
-    NTSTATUS status = BCryptGenRandom(
-        NULL,
-        reinterpret_cast<PUCHAR>(buffer),
-        static_cast<ULONG>(bytes),
-        BCRYPT_USE_SYSTEM_PREFERRED_RNG
-    );
-
-    if (status != 0) {
-        delete[] buffer;
-        return NULL;
-    }
-
-#elif defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__) || defined(__APPLE__)
+#if defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__) || defined(__APPLE__)
     arc4random_buf(buffer, static_cast<size_t>(bytes));
 
 #elif defined(__linux__)

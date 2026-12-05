@@ -6,13 +6,8 @@
 #include <cctype>
 #include <filesystem>
 
-#if defined(_WIN32)
-    #include <windows.h>
-    #include <lmcons.h>
-#else
-    #include <sys/stat.h>
-    #include <pwd.h>
-#endif
+#include <sys/stat.h>
+#include <pwd.h>
 
 namespace fs = std::filesystem;
 
@@ -49,14 +44,6 @@ std::string to_lower_str(std::string str) {
  @desc: Returns the owner username of a given file cross-platform
 */
 std::string get_file_owner(const std::string& path) {
-#if defined(_WIN32)
-    DWORD size = UNLEN + 1;
-    char username[UNLEN + 1];
-    if (GetUserNameA(username, &size)) {
-        return std::string(username);
-    }
-    return "";
-#else
     struct stat info;
     if (stat(path.c_str(), &info) == 0) {
         struct passwd* pw = getpwuid(info.st_uid);
@@ -65,7 +52,6 @@ std::string get_file_owner(const std::string& path) {
         }
     }
     return "";
-#endif
 }
 
 /*

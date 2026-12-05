@@ -10,9 +10,7 @@
 
 // Cross-platform clipboard writer
 bool write_to_clipboard(const std::string &text) {
-#if defined(_WIN32)
-  FILE *pipe = _popen("clip", "w");
-#elif defined(__APPLE__)
+#if defined(__APPLE__)
   FILE *pipe = popen("pbcopy", "w");
 #else
   // Try xclip first, then wl-copy for Wayland
@@ -24,11 +22,7 @@ bool write_to_clipboard(const std::string &text) {
     return false;
   fwrite(text.data(), 1, text.size(), pipe);
 
-#if defined(_WIN32)
-  return _pclose(pipe) == 0;
-#else
   return pclose(pipe) == 0;
-#endif
 }
 
 // ANSI escape codes for URL highlighting

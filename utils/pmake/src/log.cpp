@@ -8,11 +8,7 @@
 #include <vector>
 #include <memory>
 
-#ifdef _WIN32
-    #include <io.h>
-#else
-    #include <unistd.h>
-#endif
+#include <unistd.h>
 
 #include <log.hpp>
 
@@ -36,11 +32,7 @@ bool colors_enabled(std::FILE* stream)
     if (std::getenv("NO_COLOR") != nullptr)
         return false;
 
-#ifdef _WIN32
-    return _isatty(_fileno(stream)) != 0;
-#else
     return isatty(fileno(stream)) != 0;
-#endif
 }
 
 const char* get_color(loglvl level)

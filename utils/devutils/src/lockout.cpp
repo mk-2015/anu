@@ -4,35 +4,13 @@
 #include <chrono>
 #include <thread>
 
-#ifdef _WIN32
-    #ifndef WIN32_LEAN_AND_MEAN
-        #define WIN32_LEAN_AND_MEAN
-    #endif
-    #include <windows.h>
-#else
-    #include <unistd.h>
-    #include <signal.h>
-    #include <sys/types.h>
-    #include <cstdlib>
-#endif
+#include <unistd.h>
+#include <signal.h>
+#include <sys/types.h>
+#include <cstdlib>
 
 bool terminate_session(int shutdown_flag) {
-#ifdef _WIN32
-    if (shutdown_flag) {
-        if (ExitWindowsEx(EWX_SHUTDOWN | EWX_FORCEIFHUNG, 0)) {
-            return true;
-        }
-    } else {
-        if (ExitWindowsEx(EWX_LOGOFF | EWX_FORCEIFHUNG, 0)) {
-            return true;
-        }
-    }
-    if (ExitWindowsEx(EWX_LOGOFF | EWX_FORCEIFHUNG, 0)) {
-        return true;
-    }
-    return false;
-
-#elif defined(__linux__) || defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__)
+#if defined(__linux__) || defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__)
     if (shutdown_flag) {
         if (std::system("sudo shutdown -h now") == 0) {
             return true;

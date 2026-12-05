@@ -4,16 +4,7 @@
 // Backend declarations
 // ==================================================
 
-#if defined(_WIN32) || defined(_WINDOWS)
-
-    #include <zsleep/win/sleeps.hpp>
-
-    #define TX_SLEEP_BASIC _win_sleep_basic
-    #define TX_SLEEP_EXACT _win_sleep_exact
-    #define TX_SLEEP_LONG  _win_sleep_long
-    #define TX_SLEEP_ALL   _win_sleep_all
-
-#elif defined(__linux__)
+#if defined(__linux__)
 
     #include <zsleep/linux/sleeps.hpp>
 

@@ -1,11 +1,7 @@
 #include <ares.h>
 
-#ifdef _WIN32
-#  include <winsock2.h>
-#else
-#  include <sys/socket.h>
-#  include <netinet/in.h>
-#endif
+#include <sys/socket.h>
+#include <netinet/in.h>
 
 #include <algorithm>
 #include <cctype>

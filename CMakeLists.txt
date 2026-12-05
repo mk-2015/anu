@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.20)
 project(AllForAll LANGUAGES CXX)
 
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+
 set(ALLFORALL_UTILS devutils inetin bintool textutils timex pmake)
 option(HELP "Show AllForAll CMake options" OFF)
 if(HELP)
@@ -33,7 +35,7 @@ if(APPLE)
     message(FATAL_ERROR "macOS is not currently supported.")
 endif()
 
-if(NOT WIN32 AND NOT CMAKE_SYSTEM_NAME MATCHES "Linux|FreeBSD|OpenBSD|NetBSD")
+if(NOT CMAKE_SYSTEM_NAME MATCHES "Linux|FreeBSD|OpenBSD|NetBSD")
     message(FATAL_ERROR "Unsupported operating system: ${CMAKE_SYSTEM_NAME}")
 endif()
 

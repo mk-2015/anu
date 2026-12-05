@@ -7,15 +7,7 @@
 #include <algorithm>
 #include <cwctype>
 
-#ifdef _WIN32
 
-#define WIN32_LEAN_AND_MEAN
-#define _WIN32_WINNT 0x0600
-
-#include <windows.h>
-#include <commctrl.h>
-
-#else
 
 #include <gtk/gtk.h>
 #include <unistd.h>
@@ -23,7 +15,7 @@
 #include <sys/wait.h>
 #include <fcntl.h>
 
-#endif
+
 
 enum class MessageType
 {
@@ -188,148 +180,7 @@ bool ParseArguments(int argc, char* argv[], Config& config)
     return true;
 }
 
-#ifdef _WIN32
 
-std::wstring ToWide(const std::string& input)
-{
-    if (input.empty())
-        return {};
-
-    int size = MultiByteToWideChar(
-        CP_UTF8, MB_ERR_INVALID_CHARS,
-        input.c_str(), -1, nullptr, 0
-    );
-
-    if (!size)
-        throw std::runtime_error("Invalid UTF-8 input");
-
-    std::wstring result(size, L'\0');
-
-    MultiByteToWideChar(
-        CP_UTF8, MB_ERR_INVALID_CHARS,
-        input.c_str(), -1, result.data(), size
-    );
-
-    result.pop_back();
-    return result;
-}
-
-bool RunBackground(const std::string& command)
-{
-    wchar_t comspec[MAX_PATH];
-
-    DWORD length = GetEnvironmentVariableW(
-        L"COMSPEC", comspec, MAX_PATH
-    );
-
-    if (!length || length >= MAX_PATH)
-        return false;
-
-    std::wstring wide_command = ToWide(command);
-
-    std::wstring command_line =
-        L"\"" + std::wstring(comspec) +
-        L"\" /D /S /C \"" + wide_command + L"\"";
-
-    STARTUPINFOW startup{};
-    startup.cb = sizeof(startup);
-
-    PROCESS_INFORMATION process{};
-
-    BOOL result = CreateProcessW(
-        comspec,
-        command_line.data(),
-        nullptr,
-        nullptr,
-        FALSE,
-        DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP,
-        nullptr,
-        nullptr,
-        &startup,
-        &process
-    );
-
-    if (!result)
-        return false;
-
-    CloseHandle(process.hThread);
-    CloseHandle(process.hProcess);
-
-    return true;
-}
-
-int ShowDialog(const Config& config)
-{
-    TASKDIALOG_BUTTON buttons[3]{};
-    int count = 0;
-
-    constexpr int ID_OK = 100;
-    constexpr int ID_RETRY = 101;
-    constexpr int ID_CANCEL = 102;
-
-    buttons[count++] = { ID_OK, L"OK" };
-
-    if (config.buttons == ButtonType::OKRETRY ||
-        config.buttons == ButtonType::OKRETRYCANCEL)
-    {
-        buttons[count++] = { ID_RETRY, L"Retry" };
-    }
-
-    if (config.buttons == ButtonType::OKCANCEL ||
-        config.buttons == ButtonType::OKRETRYCANCEL)
-    {
-        buttons[count++] = { ID_CANCEL, L"Cancel" };
-    }
-
-    std::wstring title = L"bsg";
-    std::wstring message = ToWide(config.message);
-
-    switch (config.type)
-    {
-        case MessageType::DEBUG:    title += L" - DEBUG"; break;
-        case MessageType::INFO:     title += L" - INFO"; break;
-        case MessageType::WARN:     title += L" - WARNING"; break;
-        case MessageType::ERROR:    title += L" - ERROR"; break;
-        case MessageType::FATAL:    title += L" - FATAL"; break;
-        case MessageType::CRITICAL: title += L" - CRITICAL"; break;
-    }
-
-    PCWSTR icon = TD_INFORMATION_ICON;
-
-    if (config.type == MessageType::WARN)
-        icon = TD_WARNING_ICON;
-    else if (config.type == MessageType::ERROR ||
-             config.type == MessageType::FATAL ||
-             config.type == MessageType::CRITICAL)
-        icon = TD_ERROR_ICON;
-
-    TASKDIALOGCONFIG dialog{};
-    dialog.cbSize = sizeof(dialog);
-    dialog.dwFlags = TDF_ALLOW_DIALOG_CANCELLATION;
-    dialog.pszWindowTitle = title.c_str();
-    dialog.pszMainIcon = icon;
-    dialog.pszContent = message.c_str();
-    dialog.cButtons = count;
-    dialog.pButtons = buttons;
-    dialog.nDefaultButton = ID_OK;
-
-    int selected = 0;
-
-    HRESULT result = TaskDialogIndirect(
-        &dialog, &selected, nullptr, nullptr
-    );
-
-    if (FAILED(result))
-        return 3;
-
-    if (selected == ID_OK) return 0;
-    if (selected == ID_RETRY) return 1;
-    if (selected == ID_CANCEL) return 2;
-
-    return 2;
-}
-
-#else
 
 bool RunBackground(const std::string& command)
 {
@@ -457,7 +308,7 @@ int ShowDialog(const Config& config)
     return 2;
 }
 
-#endif
+
 
 int main(int argc, char* argv[])
 {

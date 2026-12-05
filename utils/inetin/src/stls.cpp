@@ -18,29 +18,17 @@
 #include <openssl/x509.h>
 #include <openssl/x509v3.h>
 
-#if defined(_WIN32) && !defined(__CYGWIN__) && !defined(__MSYS__)
-    #define STLS_WINDOWS
-    #include <winsock2.h>
-    #include <ws2tcpip.h>
-    #include <windows.h>
-    #pragma comment(lib, "ws2_32.lib")
-    using socket_t = SOCKET;
-    #define CLOSE_SOCKET closesocket
-    #define INVALID_SOCKET_VALUE INVALID_SOCKET
-#else
-    #include <sys/types.h>
-    #include <sys/socket.h>
-    #include <sys/select.h>
-    #include <netdb.h>
-    #include <arpa/inet.h>
-    #include <unistd.h>
-    #include <fcntl.h>
-    #include <errno.h>
-    #define CLOSE_SOCKET close
-    #define INVALID_SOCKET_VALUE (-1)
-    using socket_t = int;
-#endif
-
+#include <sys/types.h>
+#include <sys/socket.h>
+#include <sys/select.h>
+#include <netdb.h>
+#include <arpa/inet.h>
+#include <unistd.h>
+#include <fcntl.h>
+#include <errno.h>
+#define CLOSE_SOCKET close
+#define INVALID_SOCKET_VALUE (-1)
+using socket_t = int;
 struct Site {
     std::string host;
     std::string port = "443";
@@ -254,29 +242,8 @@ static bool parse_args(int argc, char** argv, Options& opt)
     return true;
 }
 
-#ifdef STLS_WINDOWS
-class SocketInit {
-public:
-    bool ok;
-
-    SocketInit() {
-        WSADATA data;
-        ok = WSAStartup(MAKEWORD(2, 2), &data) == 0;
-    }
-
-    ~SocketInit() {
-        if (ok)
-            WSACleanup();
-    }
-};
-#endif
-
 static bool set_nonblocking(socket_t sock, bool enabled)
 {
-#ifdef STLS_WINDOWS
-    u_long mode = enabled ? 1 : 0;
-    return ioctlsocket(sock, FIONBIO, &mode) == 0;
-#else
     int flags = fcntl(sock, F_GETFL, 0);
 
     if (flags < 0)
@@ -288,7 +255,6 @@ static bool set_nonblocking(socket_t sock, bool enabled)
         flags &= ~O_NONBLOCK;
 
     return fcntl(sock, F_SETFL, flags) == 0;
-#endif
 }
 
 /*
@@ -332,16 +298,8 @@ static bool connect_socket(
     int result = connect(sock, address, length);
 
     if (result != 0) {
-#ifdef STLS_WINDOWS
-        int error = WSAGetLastError();
-
-        if (error != WSAEWOULDBLOCK &&
-            error != WSAEINPROGRESS)
-            return false;
-#else
         if (errno != EINPROGRESS)
             return false;
-#endif
     }
 
     fd_set writefds;
@@ -351,11 +309,7 @@ static bool connect_socket(
     timeval tv{};
     tv.tv_sec = timeout;
 
-#ifdef STLS_WINDOWS
-    result = select(0, nullptr, &writefds, nullptr, &tv);
-#else
     result = select(sock + 1, nullptr, &writefds, nullptr, &tv);
-#endif
 
     if (result <= 0)
         return false;
@@ -483,15 +437,6 @@ static HandshakeStatus tls_handshake(
         if (want_write)
             FD_SET(sock, &writefds);
 
-#ifdef STLS_WINDOWS
-        int selected = select(
-            0,
-            want_read ? &readfds : nullptr,
-            want_write ? &writefds : nullptr,
-            nullptr,
-            &tv
-        );
-#else
         int selected = select(
             sock + 1,
             want_read ? &readfds : nullptr,
@@ -499,7 +444,6 @@ static HandshakeStatus tls_handshake(
             nullptr,
             &tv
         );
-#endif
 
         if (selected > 0)
             continue;
@@ -507,13 +451,8 @@ static HandshakeStatus tls_handshake(
         if (selected == 0)
             return HandshakeStatus::Timeout;
 
-#ifdef STLS_WINDOWS
-        if (WSAGetLastError() == WSAEINTR)
-            continue;
-#else
         if (errno == EINTR)
             continue;
-#endif
 
         return HandshakeStatus::Failed;
     }
@@ -667,15 +606,6 @@ int main(int argc, char** argv)
 
     const std::string identity =
         opt.sni.empty() ? site.host : opt.sni;
-
-#ifdef STLS_WINDOWS
-    SocketInit socket_init;
-
-    if (!socket_init.ok) {
-        std::cerr << "Winsock initialization failed.\n";
-        return 2;
-    }
-#endif
 
     long verification_error = X509_V_OK;
 

@@ -233,8 +233,6 @@ bool parse_args(int argc, char** argv, Config& cfg) {
 std::string os_name() {
 #if defined(__linux__)
     return "Linux";
-#elif defined(_WIN32)
-    return "Windows";
 #elif defined(__FreeBSD__)
     return "FreeBSD";
 #elif defined(__OpenBSD__)

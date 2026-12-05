@@ -2,13 +2,7 @@
 #include <string>
 #include <vector>
 
-#if defined(_WIN32)
-    #include <windows.h>
-    #include <psapi.h>
-    #include <tlhelp32.h>
-    #include <winternl.h>
-    #pragma comment(lib, "ntdll.lib")
-#elif defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__) || defined(__DragonFly__)
+#if defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__) || defined(__DragonFly__)
     #include <sys/types.h>
     #include <sys/sysctl.h>
     #include <sys/user.h>
@@ -28,71 +22,7 @@ struct ProcessInfo {
     unsigned long long memory_rss_kb = 0;
 };
 
-#if defined(_WIN32)
-// --- WINDOWS IMPLEMENTATION ---
-typedef NTSTATUS(WINAPI* pfnNtQueryInformationProcess)(
-    HANDLE ProcessHandle,
-    PROCESSINFOCLASS ProcessInformationClass,
-    PVOID ProcessInformation,
-    ULONG ProcessInformationLength,
-    PULONG ReturnLength
-);
-
-ProcessInfo get_process_info(unsigned long pid) {
-    ProcessInfo info;
-    info.pid = pid;
-
-    HANDLE hProcess = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, FALSE, pid);
-    if (!hProcess) return info;
-
-    // 1. Executable Path
-    char path_buf[MAX_PATH];
-    DWORD path_size = MAX_PATH;
-    if (QueryFullProcessImageNameA(hProcess, 0, path_buf, &path_size)) {
-        info.exe_path = path_buf;
-        size_t last_slash = info.exe_path.find_last_of("\\/");
-        info.name = (last_slash != std::string::npos) ? info.exe_path.substr(last_slash + 1) : info.exe_path;
-    }
-
-    // 2. Memory Usage
-    PROCESS_MEMORY_COUNTERS_EX pmc;
-    if (GetProcessMemoryInfo(hProcess, (PROCESS_MEMORY_COUNTERS*)&pmc, sizeof(pmc))) {
-        info.memory_rss_kb = pmc.WorkingSetSize / 1024;
-    }
-
-    // 3. Command Line via NtQueryInformationProcess
-    HMODULE hNtdll = GetModuleHandleA("ntdll.dll");
-    if (hNtdll) {
-        auto NtQueryInformationProcess = (pfnNtQueryInformationProcess)GetProcAddress(hNtdll, "NtQueryInformationProcess");
-        if (NtQueryInformationProcess) {
-            PROCESS_BASIC_INFORMATION pbi;
-            if (NtQueryInformationProcess(hProcess, ProcessBasicInformation, &pbi, sizeof(pbi), NULL) >= 0 && pbi.PebBaseAddress) {
-                // Read PEB and command line structures across process boundary...
-                // (Simplified for brevity: Windows command line extraction requires reading remote PEB memory)
-            }
-        }
-    }
-
-    // 4. Parent PID via Toolhelp32
-    HANDLE hSnapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
-    if (hSnapshot != INVALID_HANDLE_VALUE) {
-        PROCESSENTRY32 pe32{sizeof(PROCESSENTRY32)};
-        if (Process32First(hSnapshot, &pe32)) {
-            do {
-                if (pe32.th32ProcessID == pid) {
-                    info.ppid = pe32.th32ParentProcessID;
-                    break;
-                }
-            } while (Process32Next(hSnapshot, &pe32));
-        }
-        CloseHandle(hSnapshot);
-    }
-
-    CloseHandle(hProcess);
-    return info;
-}
-
-#elif defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__) || defined(__DragonFly__)
+#if defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__) || defined(__DragonFly__)
 // --- BSD FAMILY IMPLEMENTATION ---
 ProcessInfo get_process_info(unsigned long pid) {
     ProcessInfo info;
