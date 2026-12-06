@@ -1,4 +1,4 @@
-function(allforall_add_tools output_variable)
+function(anu_add_tools output_variable)
     file(GLOB tool_sources CONFIGURE_DEPENDS
         "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
     )

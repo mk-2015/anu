@@ -2,7 +2,7 @@
 
 ## **Overview**
 
-**bhxx** is an advanced, high-performance C++ command-line binary hex viewing and reversing utility. It provides feature parity with standard xxd viewing options while integrating seamlessly with the "All For All" toolkit (deferring C-array output to bin2cl). It introduces enhanced capabilities such as ANSI byte-type colorization, custom column grouping, seek offsets, bit dumps, autoskipping, and robust reverse patching.
+**bhxx** is an advanced, high-performance C++ command-line binary hex viewing and reversing utility. It provides feature parity with standard xxd viewing options while integrating seamlessly with the "ANU" toolkit (deferring C-array output to bin2cl). It introduces enhanced capabilities such as ANSI byte-type colorization, custom column grouping, seek offsets, bit dumps, autoskipping, and robust reverse patching.
 
 ## **Features**
 

@@ -18,7 +18,7 @@ int main(int argc, char* argv[])
         
 		if(arg == "-h" || arg == "--help")
 		{
-			std::cout << "All For All: Serve Tool\n"
+			std::cout << "ANU: Serve Tool\n"
                       << "Usage: serve [options]\n\n"
                       << "Options:\n"
                       << "  -h, --help        Show this help menu and exit\n"

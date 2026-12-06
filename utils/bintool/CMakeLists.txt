@@ -1,4 +1,4 @@
-allforall_add_tools(bintool_targets)
+anu_add_tools(bintool_targets)
 
 find_package(OpenSSL REQUIRED)
 find_package(LIEF CONFIG REQUIRED)

@@ -1,4 +1,4 @@
-allforall_add_tools(textutils_targets)
+anu_add_tools(textutils_targets)
 
 find_package(Threads REQUIRED)
 if(TARGET parg)

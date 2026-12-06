@@ -1,4 +1,4 @@
-allforall_add_tools(inetin_targets)
+anu_add_tools(inetin_targets)
 
 find_package(Boost REQUIRED)
 find_package(CURL REQUIRED)

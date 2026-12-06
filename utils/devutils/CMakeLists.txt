@@ -1,4 +1,4 @@
-allforall_add_tools(devutils_targets)
+anu_add_tools(devutils_targets)
 
 find_package(Boost REQUIRED)
 

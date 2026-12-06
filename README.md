@@ -1,6 +1,9 @@
-# WARNING
+# ANU
 
 - ***I am not responsible for damages that occur if production environments are damaged!***
+- An open-source tool library for OS administrators.
+- Written in C++ for blazing-fast applications and code readability, welcoming contributors.
+- A full UNIX Userland (Soon)
 - [Release Notes](./RELEASE.md)
 
 ## Dependencies
@@ -34,11 +37,6 @@
   - [toml++](https://github.com/marzer/tomlplusplus)
   - [CLI11](https://github.com/CLIUtils/CLI11)
 
-## AllForAll
-
-- An open-source tool library for OS administrators.
-- Written in C++ for blazing-fast applications and code readability, welcoming contributors.
-
 ## Build & Installation
 
 ### Supported Platforms
@@ -61,13 +59,13 @@
 - **Step 1:** Clone the repository:
 
 ```bash
-git clone --depth 1 https://github.com/mk-2015/allforall-suite
+git clone --depth 1 https://github.com/mk-2015/anu-suite
 ```
   
 - **Step 2:** Configure and build:
 
 ```bash
-cd allforall-suite
+cd anu-suite
 cmake -S . -B build
 cmake --build build
 ```

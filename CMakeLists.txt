@@ -1,30 +1,30 @@
 cmake_minimum_required(VERSION 3.20)
-project(AllForAll LANGUAGES CXX)
+project(ANU LANGUAGES CXX)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
-set(ALLFORALL_UTILS devutils inetin bintool textutils timex pmake)
-option(HELP "Show AllForAll CMake options" OFF)
+set(ANU_UTILS devutils inetin bintool textutils timex pmake)
+option(HELP "Show ANU CMake options" OFF)
 if(HELP)
-    message(STATUS "AllForAll CMake options:")
+    message(STATUS "ANU CMake options:")
     message(STATUS "  -DOPT_DISABLE=\"bintool;timex\"  Skip selected utility groups")
     message(STATUS "  -DHELP=ON                      Show this help")
-    message(STATUS "Utility groups: ${ALLFORALL_UTILS}")
+    message(STATUS "Utility groups: ${ANU_UTILS}")
     return()
 endif()
 
 set(OPT_DISABLE "" CACHE STRING "Semicolon-separated utility groups to skip")
 foreach(utility IN LISTS OPT_DISABLE)
-    if(NOT utility IN_LIST ALLFORALL_UTILS)
+    if(NOT utility IN_LIST ANU_UTILS)
         message(FATAL_ERROR
-            "Unknown utility '${utility}' in OPT_DISABLE. Choose from: ${ALLFORALL_UTILS}"
+            "Unknown utility '${utility}' in OPT_DISABLE. Choose from: ${ANU_UTILS}"
         )
     endif()
 endforeach()
 
-set(ALLFORALL_ENABLED_UTILS "${ALLFORALL_UTILS}")
+set(ANU_ENABLED_UTILS "${ANU_UTILS}")
 foreach(utility IN LISTS OPT_DISABLE)
-    list(REMOVE_ITEM ALLFORALL_ENABLED_UTILS "${utility}")
+    list(REMOVE_ITEM ANU_ENABLED_UTILS "${utility}")
 endforeach()
 
 if(POLICY CMP0167)
@@ -48,9 +48,9 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
 
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
-include(AllForAllTools)
+include(ANUTools)
 
-if("devutils" IN_LIST ALLFORALL_ENABLED_UTILS OR "inetin" IN_LIST ALLFORALL_ENABLED_UTILS)
+if("devutils" IN_LIST ANU_ENABLED_UTILS OR "inetin" IN_LIST ANU_ENABLED_UTILS)
     include(FetchContent)
     set(HTTPLIB_USE_OPENSSL_IF_AVAILABLE ON CACHE BOOL "" FORCE)
     set(HTTPLIB_REQUIRE_OPENSSL ON CACHE BOOL "" FORCE)
@@ -65,6 +65,6 @@ if("devutils" IN_LIST ALLFORALL_ENABLED_UTILS OR "inetin" IN_LIST ALLFORALL_ENAB
     FetchContent_MakeAvailable(cpp_httplib)
 endif()
 
-foreach(utility IN LISTS ALLFORALL_ENABLED_UTILS)
+foreach(utility IN LISTS ANU_ENABLED_UTILS)
     add_subdirectory("utils/${utility}")
 endforeach()
