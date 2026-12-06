@@ -1,9 +1,13 @@
 # Release Notes
 
-- Current version: 1.1-r0
+- Current version: 1.2-r0
 - Format: MAJOR.MIN-rPATCH
 
 ## Notes
 
-- Allforall switches name to ANU (ANU's Not Unix)
-- License changes to MPL-2 from LGPL-3
+- Added: coreutils utility group
+- Added:
+  - coreutils: false
+  - coreutils: true
+  - coreutils: logname
+  - coreutils: tty

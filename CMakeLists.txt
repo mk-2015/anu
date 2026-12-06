@@ -3,7 +3,7 @@ project(ANU LANGUAGES CXX)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
-set(ANU_UTILS devutils inetin bintool textutils timex pmake)
+set(ANU_UTILS coreutils devutils inetin bintool textutils timex pmake)
 option(HELP "Show ANU CMake options" OFF)
 if(HELP)
     message(STATUS "ANU CMake options:")
