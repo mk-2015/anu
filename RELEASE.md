@@ -5,9 +5,9 @@
 
 ## Notes
 
-- Added: coreutils utility group
 - Added:
-  - coreutils: false
-  - coreutils: true
-  - coreutils: logname
-  - coreutils: tty
+  - coreutils: basename
+  - coreutils: dirname
+  - coreutils: echo
+  - coreutils: pwd
+  - coreutils: sync
