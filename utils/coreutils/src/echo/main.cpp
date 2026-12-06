@@ -91,10 +91,19 @@ int main(int argc, char *argv[])
 
     std::string output;
     bool append_newline = true;
-    for (int i = 1; i < argc; ++i) {
-        if (i > 1) {
+    int first_operand = 1;
+    while (first_operand < argc &&
+           std::string(argv[first_operand]) == "-n") {
+        append_newline = false;
+        ++first_operand;
+    }
+
+    bool has_output_operand = false;
+    for (int i = first_operand; i < argc; ++i) {
+        if (has_output_operand) {
             output.push_back(' ');
         }
+        has_output_operand = true;
         if (!append_operand(output, argv[i])) {
             append_newline = false;
             break;

@@ -5,11 +5,17 @@
 ## Tools Index
 
 - [basename](./docs/basename.md)
+- [cat](./docs/cat.md)
 - [dirname](./docs/dirname.md)
 - [echo](./docs/echo.md)
 - [false](./docs/false.md)
 - [true](./docs/true.md)
 - [logname](./docs/logname.md)
+- [ls](./docs/ls.md)
+- [no](./docs/no.md)
+- [printf](./docs/printf.md)
 - [pwd](./docs/pwd.md)
 - [sync](./docs/sync.md)
 - [tty](./docs/tty.md)
+- [wc](./docs/wc.md)
+- [yes](./docs/yes.md)

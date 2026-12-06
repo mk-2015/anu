@@ -3,18 +3,20 @@
 [`Coreutils README`](../README.md)
 
 Write operands to standard output separated by single spaces, followed by a
-newline. With no operands, write only a newline. This implementation follows
-the XSI behavior: it interprets the specified backslash escapes, including
-`\c` to stop output and suppress the final newline.
+newline unless `-n` is given. With no operands, write a newline unless `-n`
+is given. This implementation follows the XSI behavior: it interprets the
+specified backslash escapes, including `\c` to stop output and suppress the
+final newline.
 
 ## Synopsis
 
 ```text
-echo [string ...]
+echo [-n]... [string ...]
 ```
 
-`echo` supports no options. In particular, `--` and `-n` are ordinary strings,
-not option syntax. Recognized escapes include `\a`, `\b`, `\c`, `\f`, `\n`,
+`-n` is a GNU-compatible extension that suppresses the final newline. Repeated
+leading `-n` operands are accepted. `--` and other option-looking strings are
+ordinary operands. Recognized escapes include `\a`, `\b`, `\c`, `\f`, `\n`,
 `\r`, `\t`, `\v`, `\\`, and `\0` followed by up to three octal digits. Unknown
 escape sequences are written unchanged.
 
