@@ -6,11 +6,7 @@
 ## Notes
 
 - Added:
-  - coreutils: cat
-  - coreutils: ls
-  - coreutils: no
-  - coreutils: printf
-  - coreutils: wc
-  - coreutils: yes
-- Updated:
-  - coreutils: echo: add -n
+  - coreutils: cp
+  - coreutils: mkdir
+  - coreutils: mv
+  - coreutils: rm
