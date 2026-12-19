@@ -112,3 +112,7 @@ toml++, and CLI11 into the build directory.
 ## TimeX C++ Library
 
 - See [TimeX docs](./utils/timex/README.md)
+
+## PCL C Library
+
+- See [PCL Docs](./utils/pcl/README.md)
